@@ -1,81 +1,236 @@
-- alias: "Входная дверь: автозапирание"
-  trigger:
-    - platform: state
-      entity_id: binary_sensor.front_door
-      to: "off"          # дверь закрылась
-      for: "00:03:00"
-  condition:
-    - condition: state
-      entity_id: lock.front_door
-      state: "unlocked"
-  action:
-    - service: lock.lock
-      target:
-        entity_id: lock.front_door
-  mode: single
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Умный дом — Двери</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
 
-# 2. Напоминание: дверь открыта дольше 10 минут — уведомление
-- alias: "Входная дверь: открыта слишком долго"
-  trigger:
-    - platform: state
-      entity_id: binary_sensor.front_door
-      to: "on"
-      for: "00:10:00"
-  action:
-    - service: notify.mobile_app_мой_телефон
-      data:
-        title: "🚪 Дверь открыта"
-        message: "Входная дверь открыта уже 10 минут."
-        data:
-          ttl: 0
-          priority: high
-  mode: single
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #1a1d29, #2d3250);
+    min-height: 100vh;
+    color: #eee;
+    padding: 40px 20px;
+  }
 
-# 3. Ночной режим: в 23:00 запереть всё, что забыли
-- alias: "Ночь: запереть все двери"
-  trigger:
-    - platform: time
-      at: "23:00:00"
-  action:
-    - service: lock.lock
-      target:
-        entity_id:
-          - lock.front_door
-          - lock.back_door
-          - lock.garage_door
-  mode: single
+  .container { max-width: 900px; margin: 0 auto; }
 
-# 4. Поднять тревогу: дверь открыта, когда никого нет дома
-- alias: "Охрана: дверь открыта в отсутствие людей"
-  trigger:
-    - platform: state
-      entity_id: binary_sensor.front_door
-      to: "on"
-  condition:
-    - condition: state
-      entity_id: binary_sensor.nobody_home
-      state: "on"
-  action:
-    - service: notify.mobile_app_мой_телефон
-      data:
-        title: "⚠️ Тревога: движение у двери"
-        message: "Дверь открыта, а дома никого нет!"
-    - service: light.turn_on          # подсветка входа — пусть думают, что вы дома
-      target:
-        entity_id: light.porch
-  mode: single
+  h1 {
+    text-align: center;
+    margin-bottom: 8px;
+    font-weight: 300;
+    letter-spacing: 2px;
+  }
 
-# 5. Гостевой доступ: временная разблокировка по кнопке
-- alias: "Гостевой доступ: открыть на 5 минут"
-  trigger:
-    - platform: state
-      entity_id: input_button.guest_open   # кнопку создайте как helper
-  action:
-    - service: lock.unlock
-      target:
-        entity_id: lock.front_door
-    - delay: "00:05:00"
-    - service: lock.lock
-      target:
-        entity_id: lock.front_door
-  mode: restart
+  .subtitle {
+    text-align: center;
+    color: #8892b0;
+    margin-bottom: 30px;
+    font-size: 14px;
+  }
+
+  .door {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    transition: background 0.3s;
+  }
+
+  .door.open { background: rgba(255,120,80,0.12); }
+
+  .door-info { flex: 1; }
+
+  .door-name { font-size: 18px; margin-bottom: 4px; }
+
+  .door-status { font-size: 13px; color: #8892b0; }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    margin-left: 8px;
+  }
+
+  .badge.locked  { background: #2e7d32; color: #c8f7c5; }
+  .badge.unlocked{ background: #b07d00; color: #ffe9a8; }
+  .badge.opened  { background: #c62828; color: #ffcdd2; }
+
+  .controls { display: flex; gap: 10px; }
+
+  button {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: transform 0.15s, opacity 0.15s;
+  }
+
+  button:hover { transform: scale(1.05); }
+  button:active { transform: scale(0.97); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn-lock   { background: #4c6ef5; color: #fff; }
+  .btn-unlock { background: #f59f00; color: #1a1d29; }
+  .btn-auto   { background: rgba(255,255,255,0.15); color: #fff; }
+  .btn-auto.on{ background: #20c997; color: #0b2b24; }
+
+  .log {
+    margin-top: 30px;
+    background: rgba(0,0,0,0.25);
+    border-radius: 12px;
+    padding: 16px;
+    font-size: 13px;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+
+  .log div { padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .log .time { color: #6c7a9c; margin-right: 8px; }
+
+  .master {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .master button { padding: 12px 28px; font-size: 15px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🚪 Умные двери</h1>
+  <p class="subtitle">Панель управления замками и датчиками</p>
+
+  <div class="master">
+    <button class="btn-lock" onclick="lockAll()">Запереть все</button>
+    <button class="btn-unlock" onclick="unlockAll()">Отпереть все</button>
+  </div>
+
+  <div id="doors"></div>
+
+  <div class="log" id="log">
+    <div><span class="time">--:--</span> Журнал событий пуст</div>
+  </div>
+</div>
+
+<script>
+// ============ НАСТРОЙКА ДВЕРЕЙ ============
+// У каждой двери: имя, датчик открытия (isPhysicalOpen) и состояние замка
+const doors = [
+  { id: 'front',  name: 'Входная дверь',  locked: true,  autoLock: true,  isPhysicalOpen: false },
+  { id: 'back',   name: 'Чёрный ход',     locked: true,  autoLock: false, isPhysicalOpen: false },
+  { id: 'garage', name: 'Гараж',          locked: true,  autoLock: false, isPhysicalOpen: false },
+];
+
+// ============ ПОДКЛЮЧЕНИЕ РЕАЛЬНОГО УСТРОЙСТВА ============
+// Замените функции ниже на запросы к вашему хабу, например:
+//   Home Assistant:  fetch('http://IP:8123/api/services/lock/lock', {
+//     method: 'POST', headers: {'Authorization': 'Bearer ВАШ_ТОКЕН',
+//     'Content-Type': 'application/json'},
+//     body: JSON.stringify({ entity_id: 'lock.front_door' }) })
+async function apiLock(door)   { door.locked = true;  }  // <-- реальная команда "запереть"
+async function apiUnlock(door) { door.locked = false; }  // <-- реальная команда "отпереть"
+async function apiState(door)  { return door; }          // <-- опрос состояния датчика
+
+// ============ ЛОГИКА ============
+const logEl = document.getElementById('log');
+const now = () => new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+function log(msg) {
+  const entry = document.createElement('div');
+  entry.innerHTML = `<span class="time">${now()}</span>${msg}`;
+  logEl.prepend(entry);
+}
+
+function badge(door) {
+  if (door.isPhysicalOpen) return '<span class="badge opened">ОТКРЫТА</span>';
+  return door.locked
+    ? '<span class="badge locked">ЗАПЕРТО</span>'
+    : '<span class="badge unlocked">НЕ ЗАПЕРТО</span>';
+}
+
+function render() {
+  document.getElementById('doors').innerHTML = doors.map(d => `
+    <div class="door ${d.isPhysicalOpen ? 'open' : ''}">
+      <div class="door-info">
+        <div class="door-name">${d.name} ${badge(d)}</div>
+        <div class="door-status">Автозапирание: ${d.autoLock ? 'включено (30 сек)' : 'выключено'}</div>
+      </div>
+      <div class="controls">
+        <button class="btn-unlock" ${d.locked ? '' : 'disabled'} onclick="unlock('${d.id}')">Отпереть</button>
+        <button class="btn-lock" ${d.locked ? 'disabled' : ''} onclick="lock('${d.id}')">Запереть</button>
+        <button class="btn-auto ${d.autoLock ? 'on' : ''}" onclick="toggleAuto('${d.id}')">Авто</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function lock(id) {
+  const d = doors.find(x => x.id === id);
+  if (d.isPhysicalOpen) { log(`⚠️ ${d.name}: сначала закройте дверь!`); return; }
+  await apiLock(d);
+  log(`🔒 ${d.name}: заперто`);
+  render();
+}
+
+async function unlock(id) {
+  const d = doors.find(x => x.id === id);
+  await apiUnlock(d);
+  log(`🔓 ${d.name}: отперто`);
+  render();
+}
+
+function toggleAuto(id) {
+  const d = doors.find(x => x.id === id);
+  d.autoLock = !d.autoLock;
+  log(`⚙️ ${d.name}: автозапирание ${d.autoLock ? 'включено' : 'выключено'}`);
+  render();
+}
+
+function lockAll()  { doors.forEach(d => !d.locked && lock(d.id)); }
+function unlockAll(){ doors.forEach(d => d.locked && unlock(d.id)); }
+
+// Автозапирание: если дверь не заперта и закрыта физически — запираем через 30 сек
+setInterval(() => {
+  doors.forEach(d => {
+    if (d.autoLock && !d.locked && !d.isPhysicalOpen) {
+      apiLock(d);
+      log(`🔒 ${d.name}: заперто автоматически`);
+    }
+  });
+  render();
+}, 30000);
+
+// Опрос датчиков реальных дверей (для эмуляции — случайные события раз в 10 сек)
+setInterval(() => {
+  doors.forEach(async d => {
+    const st = await apiState(d);
+    if (st.isPhysicalOpen !== d.isPhysicalOpen) {
+      d.isPhysicalOpen = st.isPhysicalOpen;
+      log(`${d.isPhysicalOpen ? '🚪' : '✅'} ${d.name}: ${d.isPhysicalOpen ? 'дверь ОТКРЫТА' : 'дверь закрыта'}`);
+      render();
+    }
+  });
+}, 10000);
+
+// Демо-эмуляция: раскомментируйте, чтобы посмотреть, как выглядят события
+// setInterval(() => {
+//   const d = doors[Math.floor(Math.random() * doors.length)];
+//   d.isPhysicalOpen = !d.isPhysicalOpen;
+//   log(`${d.isPhysicalOpen ? '🚪' : '✅'} ${d.name}: ${d.isPhysicalOpen ? 'дверь ОТКРЫТА' : 'дверь закрыта'}`);
+//   render();
+// }, 15000);
+
+render();
+</script>
+</body>
+</html>
