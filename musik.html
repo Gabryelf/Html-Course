@@ -1,0 +1,87 @@
+# ---------- Утренний плейлист ----------
+automation:
+  - alias: "Музыка по будильнику"
+    trigger:
+      - platform: state
+        entity_id: sensor.time
+        to: "07:30"
+    condition:
+      - condition: time
+        weekday: [mon, tue, wed, thu, fri]
+      - condition: state
+        entity_id: person.ivan
+        state: home
+    action:
+      - service: media_player.volume_set
+        target: {entity_id: media_player.yandex_station}
+        data: {volume_level: 0.35}
+      - service: media_player.play_media
+        target: {entity_id: media_player.yandex_station}
+        data:
+          media_content_id: "включи плейлист для подъёма"
+          media_content_type: tts
+
+# ---------- Тихий вечер ----------
+  - alias: "Музыка тише после 22:00"
+    trigger:
+      - platform: state
+        entity_id: sensor.time
+        to: "22:00"
+    action:
+      - service: media_player.volume_set
+        target: {entity_id: media_player.yandex_station}
+        data: {volume_level: 0.15}
+
+# ---------- Ночь: глушим всё ----------
+  - alias: "Тишина ночью"
+    trigger:
+      - platform: state
+        entity_id: sensor.time
+        to: "00:30"
+    action:
+      - service: media_player.media_stop
+        target: {entity_id: media_player.yandex_station}
+
+# ---------- Музыка при приходе домой ----------
+  - alias: "Welcome-музыка"
+    trigger:
+      - platform: state
+        entity_id: person.ivan
+        from: not_home
+        to: home
+    condition:
+      - condition: sun
+        after: sunset
+    action:
+      - service: media_player.media_play
+        target: {entity_id: media_player.yandex_station}
+Управление голосом: скрипты-переключатели
+Чтобы Алиса умела «включи музыку для готовки», создаем input_select и скрипты:
+
+yaml
+input_select:
+  music_scene:
+    name: Музыкальная сцена
+    options: [готовка, уборка, расслабон, тишина]
+
+script:
+  music_scene:
+    alias: Применить музыкальную сцену
+    fields:
+      scene: {description: Название сцены}
+    sequence:
+      - choose:
+          - conditions: "{{ scene == 'готовка' }}"
+            sequence:
+              - service: media_player.volume_set
+                target: {entity_id: media_player.yandex_station}
+                data: {volume_level: 0.4}
+              - service: media_player.play_media
+                target: {entity_id: media_player.yandex_station}
+                data:
+                  media_content_id: "включи подкасты про еду"
+                  media_content_type: tts
+          - conditions: "{{ scene == 'тишина' }}"
+            sequence:
+              - service: media_player.media_stop
+                target: {entity_id: media_player.yandex_station}
