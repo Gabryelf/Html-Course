@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сценарии и режимы — Умный дом</title>
+    <style>
+        /* ===== Общие стили ===== */
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+            background-color: #f5f7fa;
+            color: #222;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+        .header {
+            text-align: center;
+            padding: 32px 0;
+        }
+        .header h1 {
+            margin: 0 0 8px 0;
+            font-size: 28px;
+        }
+        .header p {
+            margin: 0;
+            color: #666;
+        }
+
+        /* ===== Меню ===== */
+        .menu {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .menu-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #333;
+            background: #fff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+            transition: all 0.2s;
+            font-size: 15px;
+        }
+        .menu-item:hover,
+        .menu-item.active {
+            background: #eef6ff;
+            color: #0056b3;
+            transform: translateY(-2px);
+        }
+
+        /* ===== Сетка сценариев ===== */
+        .scenarios-section h2,
+        .custom-scenario h2 {
+            font-size: 22px;
+            margin: 24px 0 16px;
+        }
+        .scenarios-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px;
+        }
+        .scenario-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+        .scenario-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+        }
+        .scenario-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+        .scenario-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 0 0 8px 0;
+        }
+        .scenario-desc {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.5;
+            flex-grow: 1;
+            margin: 0 0 12px 0;
+        }
+        .status-badge {
+            display: inline-block;
+            align-self: flex-start;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .status-on {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .status-off {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .scenario-actions button {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background-color: #f0f0f0;
+            color: #333;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+        .scenario-actions button:hover {
+            background-color: #e0e0e0;
+        }
+        .scenario-actions button.active {
+            background-color: #4a90e2;
+            color: #fff;
+        }
+
+        /* ===== Форма создания сценария ===== */
+        .custom-scenario {
+            background: #fff;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            margin-top: 32px;
+        }
+        .custom-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 480px;
+        }
+        .custom-form label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+        .custom-form input[type="text"],
+        .custom-form select {
+            padding: 10px;
+            border: 1px solid #ccd3da;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .custom-form input[type="text"]:focus,
+        .custom-form select:focus {
+            outline: none;
+            border-color: #4a90e2;
+        }
+        .actions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 12px;
+            background: #f8f9fb;
+            border-radius: 8px;
+        }
+        .action-item {
+            font-size: 14px;
+            font-weight: 400;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .primary-btn {
+            margin-top: 8px;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background-color: #4a90e2;
+            color: #fff;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 15px;
+        }
+        .primary-btn:hover {
+            background-color: #3a7bc8;
+        }
+
+        /* ===== Футер ===== */
+        .footer {
+            text-align: center;
+            padding: 24px 0;
+            color: #888;
+            font-size: 14px;
+        }
+
+        /* ===== Адаптив ===== */
+        @media (max-width: 768px) {
+            .menu {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .menu-item {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header class="header">
+            <h1>🎬 Сценарии и режимы</h1>
+            <p>Готовые и пользовательские сценарии автоматизации дома</p>
+        </header>
+
+        <nav class="menu">
+            <a href="heat.html" class="menu-item">
+                <span class="icon">🔥</span>
+                <span class="text">Отопление</span>
+            </a>
+            <a href="light.html" class="menu-item">
+                <span class="icon">💡</span>
+                <span class="text">Освещение</span>
+            </a>
+            <a href="scenario.html" class="menu-item active">
+                <span class="icon">🎬</span>
+                <span class="text">Сценарии и режимы</span>
+            </a>
+            <a href="clearning.html" class="menu-item">
+                <span class="icon">🧹</span>
+                <span class="text">Уборка</span>
+            </a>
+            <a href="conditionary.html" class="menu-item">
+                <span class="icon">💨</span>
+                <span class="text">Воздух</span>
+            </a>
+            <a href="music.html" class="menu-item">
+                <span class="icon">🎵</span>
+                <span class="text">Музыка</span>
+            </a>
+            <a href="security.html" class="menu-item">
+                <span class="icon">📹</span>
+                <span class="text">Камеры</span>
+            </a>
+            <a href="faire.html" class="menu-item">
+                <span class="icon">🚨</span>
+                <span class="text">Противопожарная</span>
+            </a>
+            <a href="windows.html" class="menu-item">
+                <span class="icon">🪟</span>
+                <span class="text">Жалюзи</span>
+            </a>
+        </nav>
+
+        <main class="content">
+            <section class="scenarios-section">
+                <h2>Популярные сценарии</h2>
+                <div class="scenarios-grid">
+                    <article class="scenario-card">
+                        <span class="status-badge status-off">Выключен</span>
+                        <div class="scenario-icon">🌅</div>
+                        <h3 class="scenario-title">«Доброе утро»</h3>
+                        <p class="scenario-desc">Плавное включение света, открытие жалюзи, запуск кофеварки и фоновой музыки.</p>
+                        <div class="scenario-actions">
+                            <button type="button" onclick="toggleScenario(this)">Включить</button>
+                        </div>
+                    </article>
+
+                    <article class="scenario-card">
+                        <span class="status-badge status-on">Активен</span>
+                        <div class="scenario-icon">🌙</div>
+                        <h3 class="scenario-title">«Вечер дома»</h3>
+                        <p class="scenario-desc">Тёплый приглушённый свет, тихая музыка, закрытие жалюзи, комфортная температура.</p>
+                        <div class="scenario-actions">
+                            <button type="button" class="active" onclick="toggleScenario(this)">Выключить</button>
+                        </div>
+                    </article>
+
+                    <article class="scenario-card">
+                        <span class="status-badge status-off">Выключен</span>
+                        <div class="scenario-icon">🚪</div>
+                        <h3 class="scenario-title">«Ухожу из дома»</h3>
+                        <p class="scenario-desc">Выключение всех светильников, блокировка розеток, проверка окон, активация охраны.</p>
+                        <div class="scenario-actions">
+                            <button type="button" onclick="toggleScenario(this)">Активировать</button>
+                        </div>
+                    </article>
+
+                    <article class="scenario-card">
+                        <span class="status-badge status-off">Выключен</span>
+                        <div class="scenario-icon">🍿</div>
+                        <h3 class="scenario-title">«Кино-режим»</h3>
+                        <p class="scenario-desc">Затемнение комнаты, опускание штор, приглушение света, запуск проектора и звука.</p>
+                        <div class="scenario-actions">
+                            <button type="button" onclick="toggleScenario(this)">Запустить</button>
+                        </div>
+                    </article>
+
+                    <article class="scenario-card">
+                        <span class="status-badge status-off">Выключен</span>
+                        <div class="scenario-icon">💤</div>
+                        <h3 class="scenario-title">«Спокойной ночи»</h3>
+                        <p class="scenario-desc">Выключение света и техники, закрытие дверей, ночной режим отопления и охраны.</p>
+                        <div class="scenario-actions">
+                            <button type="button" onclick="toggleScenario(this)">Включить</button>
+                        </div>
+                    </article>
+
+                    <article class="scenario-card">
+                        <span class="status-badge status-off">Выключен</span>
+                        <div class="scenario-icon">🎉</div>
+                        <h3 class="scenario-title">«Вечеринка»</h3>
+                        <p class="scenario-desc">Динамичная подсветка, громкая музыка, комфортная вентиляция в гостиной.</p>
+                        <div class="scenario-actions">
+                            <button type="button" onclick="toggleScenario(this)">Запустить</button>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <section class="custom-scenario">
+                <h2>Создать свой сценарий</h2>
+                <form class="custom-form" onsubmit="saveScenario(event)">
+                    <label for="scenario-name">Название сценария:</label>
+                    <input type="text" id="scenario-name" placeholder="Например: «Просыпаюсь в будни»" required>
+
+                    <label for="trigger-type">Триггер:</label>
+                    <select id="trigger-type">
+                        <option value="time">По времени</option>
+                        <option value="motion">По датчику движения</option>
+                        <option value="manual">Вручную</option>
+                    </select>
+
+                    <label>Действия:</label>
+                    <div class="actions-list">
+                        <label class="action-item">
+                            <input type="checkbox" value="light-on"> Включить свет
+                        </label>
+                        <label class="action-item">
+                            <input type="checkbox" value="blinds-open"> Открыть жалюзи
+                        </label>
+                        <label class="action-item">
+                            <input type="checkbox" value="music-play"> Запустить музыку
+                        </label>
+                        <label class="action-item">
+                            <input type="checkbox" value="temp-adjust"> Настроить температуру
+                        </label>
+                        <label class="action-item">
+                            <input type="checkbox" value="cleaning-start"> Запустить уборку
+                        </label>
+                    </div>
+
+                    <button type="submit" class="primary-btn">Сохранить сценарий</button>
+                </form>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <p>&copy; 2024 Система умного дома. Все права защищены.</p>
+        </footer>
+    </div>
+
+    <script>
+        function toggleScenario(btn) {
+            const card = btn.closest('.scenario-card');
+            const badge = card.querySelector('.status-badge');
+            const isActive = btn.classList.contains('active');
+
+            if (isActive) {
+                btn.textContent = 'Включить';
+                btn.classList.remove('active');
+                badge.textContent = 'Выключен';
+                badge.className = 'status-badge status-off';
+            } else {
+                btn.textContent = 'Выключить';
+                btn.classList.add('active');
+                badge.textContent = 'Активен';
+                badge.className = 'status-badge status-on';
+            }
+        }
+
+        function saveScenario(event) {
+            event.preventDefault();
+            const name = document.getElementById('scenario-name').value;
+            const checked = document.querySelectorAll('.action-item input:checked');
+            if (checked.length === 0) {
+                alert('Выберите хотя бы одно действие!');
+                return;
+            }
+            alert('Сценарий «' + name + '» сохранён! (' + checked.length + ' действий)');
+            event.target.reset();
+        }
+    </script>
+</body>
+</html>
