@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Умный дом — Отопление</title>
+
+    <style>
+        /* ===== Общие стили ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f0f4f8;
+            color: #333;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* ===== Шапка ===== */
+        .header {
+            background: linear-gradient(135deg, #e67e22, #d35400);
+            color: #fff;
+            border-radius: 14px;
+            padding: 24px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(230, 126, 34, 0.3);
+        }
+
+        .header h1 { font-size: 1.6em; margin-bottom: 6px; }
+        .header p { opacity: 0.9; }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 12px;
+            color: #fff;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 6px 14px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.9em;
+        }
+
+        /* ===== Текущий статус ===== */
+        .status-card {
+            display: flex;
+            justify-content: space-around;
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .status-main { text-align: center; }
+
+        .big-temp {
+            font-size: 2.2em;
+            font-weight: bold;
+            display: block;
+            color: #d35400;
+        }
+
+        .status-label { color: #777; font-size: 0.9em; }
+
+        /* ===== Секции ===== */
+        .section {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .section h2 { font-size: 1.15em; margin-bottom: 14px; }
+
+        /* ===== Кнопки сценариев ===== */
+        .mode-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+
+        .mode-btn {
+            padding: 10px 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #f7f7f7;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.2s;
+        }
+
+        .mode-btn:hover { background: #ffe8d6; }
+        .mode-btn.active { background: #e67e22; color: #fff; border-color: #e67e22; }
+
+        /* ===== Ползунок ===== */
+        input[type="range"] { width: 100%; accent-color: #e67e22; }
+        .hint { color: #999; font-size: 0.85em; margin-top: 6px; }
+
+        /* ===== Комнаты ===== */
+        .rooms {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .room-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            padding: 14px;
+            transition: box-shadow 0.2s;
+        }
+
+        .room-card.active-room { box-shadow: 0 0 0 2px #e67e22; }
+        .room-name { font-weight: bold; }
+        .room-temp { color: #e67e22; }
+
+        .toggle {
+            padding: 6px 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            color: #fff;
+            font-size: 0.9em;
+        }
+
+        .toggle.on { background: #e67e22; }
+        .toggle.off { background: #999; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header class="header">
+            <h1>🔥 Отопление</h1>
+            <p>Управление температурой и сценариями обогрева</p>
+            <a href="index.html" class="back-link">← Назад на главную</a>
+        </header>
+
+        <!-- Текущий статус -->
+        <section class="status-card">
+            <div class="status-main">
+                <span class="big-temp" id="currentTemp">21.5°C</span>
+                <span class="status-label">Текущая температура в доме</span>
+            </div>
+            <div class="status-main">
+                <span class="big-temp" id="targetTemp">23°C</span>
+                <span class="status-label">Целевая температура</span>
+            </div>
+        </section>
+
+        <!-- Режимы (сценарии) -->
+        <section class="section">
+            <h2>Сценарии</h2>
+            <div class="mode-buttons">
+                <button class="mode-btn" data-min="20" data-max="24">🏠 Комфорт</button>
+                <button class="mode-btn" data-min="16" data-max="19">🌙 Ночь</button>
+                <button class="mode-btn" data-min="12" data-max="15">✈️ Отъезд</button>
+                <button class="mode-btn active" data-min="21" data-max="23">⚙️ Свой режим</button>
+            </div>
+        </section>
+
+        <!-- Регулятор температуры -->
+        <section class="section">
+            <h2>Целевая температура</h2>
+            <input type="range" id="tempSlider" min="12" max="28" step="0.5" value="23">
+            <p class="hint">Диапазон: 12°C — 28°C</p>
+        </section>
+
+        <!-- Комнаты -->
+        <section class="section">
+            <h2>Комнаты</h2>
+            <div class="rooms" id="rooms">
+                <div class="room-card" data-room="Гостиная">
+                    <span class="room-name">Гостиная</span>
+                    <span class="room-temp">22°C</span>
+                    <button class="toggle on" onclick="toggleRoom(this)">Вкл</button>
+                </div>
+                <div class="room-card" data-room="Спальня">
+                    <span class="room-name">Спальня</span>
+                    <span class="room-temp">21°C</span>
+                    <button class="toggle on" onclick="toggleRoom(this)">Вкл</button>
+                </div>
+                <div class="room-card" data-room="Кухня">
+                    <span class="room-name">Кухня</span>
+                    <span class="room-temp">20°C</span>
+                    <button class="toggle off" onclick="toggleRoom(this)">Выкл</button>
+                </div>
+                <div class="room-card" data-room="Ванная">
+                    <span class="room-name">Ванная</span>
+                    <span class="room-temp">24°C</span>
+                    <button class="toggle on" onclick="toggleRoom(this)">Вкл</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Логика сценария отопления
+        const slider = document.getElementById('tempSlider');
+        const targetEl = document.getElementById('targetTemp');
+
+        // Обновление целевой температуры при движении ползунка
+        slider.addEventListener('input', () => {
+            targetEl.textContent = slider.value + '°C';
+        });
+
+        // Включение сценария: устанавливает целевую температуру
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const mid = (parseFloat(btn.dataset.min) + parseFloat(btn.dataset.max)) / 2;
+                slider.value = mid;
+                targetEl.textContent = mid + '°C';
+            });
+        });
+
+        // Включение/выключение отопления в комнате
+        function toggleRoom(button) {
+            const card = button.closest('.room-card');
+            const on = button.classList.toggle('on');
+            button.classList.toggle('off', !on);
+            button.textContent = on ? 'Вкл' : 'Выкл';
+            card.classList.toggle('active-room', on);
+        }
+    </script>
+</body>
+</html>
