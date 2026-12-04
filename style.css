@@ -1,0 +1,77 @@
+/* Общие стили */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f0f2f5;
+    margin: 0;
+    padding: 0;
+    color: #333;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* Шапка */
+.header {
+    text-align: center;
+    margin-bottom: 40px;
+    border-bottom: 3px solid #3498db;
+    padding-bottom: 20px;
+}
+
+.header h1 {
+    color: #2c3e50;
+    margin: 0;
+}
+
+.header p {
+    color: #7f8c8d;
+    margin-top: 10px;
+}
+
+/* Меню */
+.menu {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.menu-item {
+    background-color: white;
+    padding: 30px;
+    text-decoration: none;
+    color: #2c3e50;
+    border-radius: 15px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    transition: transform 0.2s, box-shadow 0.2s, background-color 0.2s;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.menu-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+    background-color: #eef7ff;
+}
+
+.menu-item .icon {
+    font-size: 48px;
+    margin-bottom: 15px;
+}
+
+.menu-item .text {
+    font-weight: bold;
+    font-size: 18px;
+}
+
+/* Футер */
+.footer {
+    margin-top: 50px;
+    text-align: center;
+    color: #95a5a6;
+    font-size: 14px;
+}
