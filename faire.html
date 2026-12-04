@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Противопожарная сигнализация для умного дома</title>
+<style>
+  :root {
+    --bg: #12151c;
+    --card: #1c2230;
+    --accent: #ff5722;
+    --accent2: #ffb347;
+    --text: #e8ecf3;
+    --muted: #9aa4b5;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  header {
+    background: linear-gradient(135deg, #1f2937, #3b1a10);
+    padding: 60px 20px;
+    text-align: center;
+  }
+  header h1 { font-size: 2.2rem; margin-bottom: 10px; }
+  header p { color: var(--muted); max-width: 700px; margin: 0 auto; }
+  .container { max-width: 960px; margin: 0 auto; padding: 40px 20px; }
+  h2 {
+    color: var(--accent2);
+    margin: 30px 0 15px;
+    border-left: 4px solid var(--accent);
+    padding-left: 12px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid #2a3346;
+    transition: transform .2s;
+  }
+  .card:hover { transform: translateY(-4px); }
+  .card h3 { color: var(--accent2); margin-bottom: 8px; font-size: 1.1rem; }
+  .card p { color: var(--muted); font-size: .95rem; }
+  .icon { font-size: 1.8rem; display: block; margin-bottom: 8px; }
+  ul { margin: 10px 0 10px 20px; }
+  li { margin-bottom: 6px; }
+  .steps li::marker { color: var(--accent); font-weight: bold; }
+  .warn {
+    background: #2b1a10;
+    border-left: 4px solid var(--accent);
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin-top: 20px;
+  }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    padding: 24px;
+    border-top: 1px solid #2a3346;
+    font-size: .9rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🔥 Противопожарная сигнализация для умного дома</h1>
+  <p>Как датчики дыма, тепла и загазованности объединяются с системой умного дома, чтобы защитить вас круглосуточно.</p>
+</header>
+
+<div class="container">
+
+  <h2>Зачем умному дому пожарная сигнализация</h2>
+  <p>Обычный датчик только пищит — и то, если вы дома. Умная сигнализация делает больше: она замечает опасность раньше, сама вызывает помощь и успевает спасти дом, даже когда вас нет.</p>
+
+  <h2>Основные датчики</h2>
+  <div class="grid">
+    <div class="card">
+      <span class="icon">💨</span>
+      <h3>Датчик дыма</h3>
+      <p>Первым замечает тлеющий пожар. Ставится на потолке в спальнях, на кухне и в коридоре.</p>
+    </div>
+    <div class="card">
+      <span class="icon">🌡️</span>
+      <h3>Тепловой датчик</h3>
+      <p>Срабатывает при резком росте температуры. Полезен на кухне, где дым от готовки даёт ложные тревоги.</p>
+    </div>
+    <div class="card">
+      <span class="icon">🧪</span>
+      <h3>Датчик газа и CO</h3>
+      <p>Опасность, которую не видно и не слышно. Реагирует на угарный газ и утечку бытового газа.</p>
+    </div>
+    <div class="card">
+      <span class="icon">🚪</span>
+      <h3>Реле и умные розетки</h3>
+      <p>По сигналу тревоги дом сам отключает электроприборы и газ, которые могли стать причиной пожара.</p>
+    </div>
+  </div>
+
+  <h2>Что делает умный дом при тревоге</h2>
+  <ul class="steps">
+    <li>Включает сирену во всех комнатах и мигает светом, чтобы разбудить спящих.</li>
+    <li>Отправляет уведомление на ваш телефон и близким — даже если вы далеко.</li>
+    <li>Перекрывает газ и обесточивает опасную линию.</li>
+    <li>Открывает умные замки — чтобы выйти было проще, а спасателям легче.</li>
+    <li>Запускает сценарий эвакуации: свет в коридоре на 100%, голосовое оповещение.</li>
+  </ul>
+
+  <h2>С чего начать</h2>
+  <ul class="steps">
+    <li>Выберите протокол: Zigbee или Wi-Fi — Zigbee надёжнее и не грузит роутер.</li>
+    <li>Поставьте датчик дыма в каждой спальной комнате и на каждом этаже.</li>
+    <li>Добавьте датчики CO и газа рядом с плитой и котлом.</li>
+    <li>Подключите всё к хабу умного дома и настройте сценарии на тревогу.</li>
+    <li>Раз в месяц проверяйте датчики кнопкой «Тест» и меняйте батарейки.</li>
+  </ul>
+
+  <div class="warn">
+    <strong>Важно:</strong> умные датчики не отменяют обычные правила — огнетушитель на кухне, план эвакуации и заряженный телефон под рукой обязательны.
+  </div>
+
+</div>
+
+<footer>Противопожарная безопасность умного дома · учебный проект</footer>
+
+</body>
+</html>
