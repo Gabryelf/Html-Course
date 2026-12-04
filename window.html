@@ -1,64 +1,21 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Жалюзи | Наш сайт</title>
-    <link rel="stylesheet" href="zhalyuzi.css">
-</head>
-<body>
-    <header class="header">
-        <a href="index.html" class="logo">Главная</a>
-        <nav>
-            <ul class="nav-menu">
-                <li><a href="index.html">На главную</a></li>
-                <li><a href="zhalyuzi.html" class="active">Жалюзи</a></li>
-            </ul>
-        </nav>
-    </header>
+// Показать/скрыть форму заказа
+document.getElementById('orderBtn').addEventListener('click', function () {
+    document.getElementById('orderForm').classList.toggle('hidden');
+});
 
-    <section class="hero">
-        <h1>Жалюзи на окна</h1>
-        <p>Стильная защита от солнца для дома и офиса</p>
-        <button id="orderBtn" class="btn">Заказать жалюзи</button>
-    </section>
+// Отправка формы (пока без сервера — просто проверка и сообщение)
+document.getElementById('submitBtn').addEventListener('click', function () {
+    const name = document.getElementById('name').value.trim();
+    const phone = document.getElementById('phone').value.trim();
 
-    <section class="catalog">
-        <h2>Виды жалюзи</h2>
-        <div class="cards">
-            <div class="card">
-                <h3>Вертикальные</h3>
-                <p>Классика для офисов и гостиных. Ламели поворачиваются, регулируя свет.</p>
-                <p class="price">от 1 500 ₽/м²</p>
-            </div>
-            <div class="card">
-                <h3>Горизонтальные</h3>
-                <p>Компактные и практичные. Подходят для кухни и ванной.</p>
-                <p class="price">от 900 ₽/м²</p>
-            </div>
-            <div class="card">
-                <h3>Рулонные</h3>
-                <p>Полотно из ткани сворачивается в кассету. Минимализм и уют.</p>
-                <p class="price">от 1 200 ₽/м²</p>
-            </div>
-        </div>
-    </section>
+    if (name === '' || phone === '') {
+        alert('Пожалуйста, заполните все поля!');
+        return;
+    }
 
-    <!-- Скрытый блок заказа, открывается по кнопке -->
-    <div id="orderForm" class="order-form hidden">
-        <h2>Оформить заказ</h2>
-        <input type="text" id="name" placeholder="Ваше имя">
-        <input type="tel" id="phone" placeholder="Телефон">
-        <button id="submitBtn">Отправить</button>
-        <p id="formMessage" class="hidden">Спасибо! Мы вам перезвоним.</p>
-    </div>
+    document.getElementById('formMessage').classList.remove('hidden');
+    document.getElementById('name').value = '';
+    document.getElementById('phone').value = '';
+});
 
-    <footer class="footer">
-        <a href="index.html">← Вернуться на главную</a>
-        <p>© 2026 Мой сайт</p>
-    </footer>
-
-    <script src="zhalyuzi.js"></script>
-</body>
-</html>
 
