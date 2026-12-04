@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Умный дом — Кондиционер</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        font-family: 'Segoe UI', Arial, sans-serif;
+        background: linear-gradient(135deg, #1e3c72, #2a5298);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: #fff;
+    }
+    .panel {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 24px;
+        padding: 30px;
+        width: 380px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    }
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+    }
+    .header h1 { font-size: 20px; font-weight: 600; }
+    .status { font-size: 13px; opacity: 0.8; }
+    .power-btn {
+        width: 54px; height: 54px;
+        border-radius: 50%;
+        border: none;
+        background: #3a7bd5;
+        color: #fff;
+        font-size: 24px;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+    .power-btn.on { background: #e74c3c; }
+    .temp-display {
+        text-align: center;
+        margin: 20px 0;
+    }
+    .temp-display .value {
+        font-size: 72px;
+        font-weight: 300;
+    }
+    .temp-display .label { font-size: 14px; opacity: 0.7; }
+    .temp-controls {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        margin-bottom: 24px;
+    }
+    .temp-controls button {
+        width: 48px; height: 48px;
+        border-radius: 12px;
+        border: none;
+        background: rgba(255,255,255,0.2);
+        color: #fff;
+        font-size: 22px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    .temp-controls button:hover { background: rgba(255,255,255,0.35); }
+    .section { margin-bottom: 20px; }
+    .section-title { font-size: 13px; opacity: 0.7; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+    .modes, .fan-speeds {
+        display: flex;
+        gap: 10px;
+    }
+    .chip {
+        flex: 1;
+        padding: 10px 4px;
+        border-radius: 12px;
+        border: 1px solid rgba(255,255,255,0.3);
+        background: transparent;
+        color: #fff;
+        font-size: 14px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    .chip.active { background: #fff; color: #2a5298; font-weight: 600; }
+    .slider-row { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+    input[type=range] { flex: 1; accent-color: #fff; }
+    .bottom-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 24px;
+        padding-top: 20px;
+        border-top: 1px solid rgba(255,255,255,0.2);
+        font-size: 14px;
+    }
+    .offline .temp-display, .offline .temp-controls,
+    .offline .modes, .offline .fan-speeds, .offline .slider-row {
+        opacity: 0.35;
+        pointer-events: none;
+    }
+</style>
+</head>
+<body>
+<div class="panel" id="panel">
+    <div class="header">
+        <div>
+            <h1>Кондиционер</h1>
+            <div class="status" id="statusText">Выключен</div>
+        </div>
+        <button class="power-btn" id="powerBtn" onclick="togglePower()">⏻</button>
+    </div>
+
+    <div class="temp-display">
+        <div class="value" id="tempValue">22°</div>
+        <div class="label">Целевая температура</div>
+    </div>
+
+    <div class="temp-controls">
+        <button onclick="changeTemp(-1)">−</button>
+        <button onclick="changeTemp(1)">+</button>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Режим</div>
+        <div class="modes">
+            <button class="chip active" data-mode="cool"  onclick="setMode('cool')">❄️ Охлаждение</button>
+            <button class="chip" data-mode="heat"  onclick="setMode('heat')">🔥 Обогрев</button>
+            <button class="chip" data-mode="dry"   onclick="setMode('dry')">💧 Сушка</button>
+            <button class="chip" data-mode="fan"   onclick="setMode('fan')">💨 Вентил.</button>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Скорость вентилятора</div>
+        <div class="fan-speeds">
+            <button class="chip active" data-fan="1" onclick="setFan(1)">1</button>
+            <button class="chip" data-fan="2" onclick="setFan(2)">2</button>
+            <button class="chip" data-fan="3" onclick="setFan(3)">3</button>
+            <button class="chip" data-fan="auto" onclick="setFan('auto')">Авто</button>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Положение шторок</div>
+        <div class="slider-row">
+            <span>Гориз.</span>
+            <input type="range" id="swingSlider" min="0" max="6" value="3">
+            <span>Верт.</span>
+        </div>
+    </div>
+
+    <div class="bottom-row">
+        <label><input type="checkbox" id="ecoChk"> Эко-режим</label>
+        <span id="roomTemp">В комнате: 26°</span>
+    </div>
+</div>
+
+<script>
+    // Состояние устройства — сюда подключается бэкенд/при отправке в контроллер
+    const ac = {
+        on: false,
+        temp: 22,        // целевая температура
+        roomTemp: 26,    // температура в комнате (для примера, берётся с датчика)
+        mode: 'cool',
+        fan: 1,
+        swing: 3,
+        eco: false
+    };
+
+    const TEMP_MIN = 16, TEMP_MAX = 30;
+
+    function render() {
+        document.getElementById('tempValue').textContent = ac.temp + '°';
+        document.getElementById('roomTemp').textContent = 'В комнате: ' + ac.roomTemp + '°';
+        document.getElementById('statusText').textContent = ac.on ? 'Работает' : 'Выключен';
+        document.getElementById('panel').classList.toggle('offline', !ac.on);
+        document.getElementById('powerBtn').classList.toggle('on', ac.on);
+        document.getElementById('ecoChk').checked = ac.eco;
+        document.getElementById('swingSlider').value = ac.swing;
+
+        document.querySelectorAll('[data-mode]').forEach(b =>
+            b.classList.toggle('active', b.dataset.mode === ac.mode));
+        document.querySelectorAll('[data-fan]').forEach(b =>
+            b.classList.toggle('active', String(b.dataset.fan) === String(ac.fan)));
+    }
+
+    function togglePower() {
+        ac.on = !ac.on;
+        render();
+        sendCommand({ power: ac.on });
+    }
+
+    function changeTemp(delta) {
+        ac.temp = Math.min(TEMP_MAX, Math.max(TEMP_MIN, ac.temp + delta));
+        render();
+        sendCommand({ temp: ac.temp });
+    }
+
+    function setMode(mode) {
+        ac.mode = mode;
+        render();
+        sendCommand({ mode: ac.mode });
+    }
+
+    function setFan(fan) {
+        ac.fan = fan;
+        render();
+        sendCommand({ fan: ac.fan });
+    }
+
+    document.getElementById('swingSlider').addEventListener('input', e => {
+        ac.swing = +e.target.value;
+        sendCommand({ swing: ac.swing });
+    });
+
+    document.getElementById('ecoChk').addEventListener('change', e => {
+        ac.eco = e.target.checked;
+        sendCommand({ eco: ac.eco });
+    });
+
+    // Заглушка отправки команды: здесь подключай свой контроллер
+    function sendCommand(payload) {
+        console.log('Команда кондиционеру:', payload);
+        // Пример: fetch('/api/ac', { method: 'POST', body: JSON.stringify(payload) });
+    }
+
+    render();
+</script>
+</body>
+</html>
