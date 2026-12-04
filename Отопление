@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Умный дом — Отопление</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <header class="header">
+            <h1>🔥 Отопление</h1>
+            <p>Управление температурой и сценариями обогрева</p>
+            <a href="index.html" class="back-link">← Назад на главную</a>
+        </header>
+
+        <!-- Текущий статус -->
+        <section class="status-card">
+            <div class="status-main">
+                <span class="big-temp" id="currentTemp">21.5°C</span>
+                <span class="status-label">Текущая температура в доме</span>
+            </div>
+            <div class="status-main">
+                <span class="big-temp" id="targetTemp">23°C</span>
+                <span class="status-label">Целевая температура</span>
+            </div>
+        </section>
+
+        <!-- Режимы (сценарии) -->
+        <section class="section">
+            <h2>Сценарии</h2>
+            <div class="mode-buttons">
+                <button class="mode-btn" data-min="20" data-max="24">🏠 Комфорт</button>
+                <button class="mode-btn" data-min="16" data-max="19">🌙 Ночь</button>
+                <button class="mode-btn" data-min="12" data-max="15">✈️ Отъезд</button>
+                <button class="mode-btn active" data-min="21" data-max="23">⚙️ Свой режим</button>
+            </div>
+        </section>
+
+        <!-- Регулятор температуры -->
+        <section class="section">
+            <h2>Целевая температура</h2>
+            <input type="range" id="tempSlider" min="12" max="28" step="0.5" value="23">
+            <p class="hint">Диапазон: 12°C — 28°C</p>
+        </section>
+
+        <!-- Комнаты -->
+        <section class="section">
+            <h2>Комнаты</h2>
+            <div class="rooms" id="rooms">
+                <div class="room-card" data-room="Гостиная">
+                    <span class="room-name">Гостиная</span>
+                    <span class="room-temp">22°C</span>
+                    <button class="toggle on" onclick="toggleRoom(this)">Вкл</button>
+                </div>
+                <div class="room-card" data-room="Спальня">
+                    <span class="room-name">Спальня</span>
+                    <span class="room-temp">21°C</span>
+                    <button class="toggle on" onclick="toggleRoom(this)">Вкл</button>
+                </div>
+                <div class="room-card" data-room="Кухня">
+                    <span class="room-name">Кухня</span>
+                    <span class="room-temp">20°C</span>
+                    <button class="toggle off" onclick="toggleRoom(this)">Выкл</button>
+                </div>
+                <div class="room-card" data-room="Ванная">
+                    <span class="room-name">Ванная</span>
+                    <span class="room-temp">24°C</span>
+                    <button class="toggle on" onclick="toggleRoom(this)">Вкл</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Логика сценария отопления
+        const slider = document.getElementById('tempSlider');
+        const targetEl = document.getElementById('targetTemp');
+
+        // Обновление целевой температуры при движении ползунка
+        slider.addEventListener('input', () => {
+            targetEl.textContent = slider.value + '°C';
+        });
+
+        // Включение сценария: устанавливает целевую температуру
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const mid = (parseFloat(btn.dataset.min) + parseFloat(btn.dataset.max)) / 2;
+                slider.value = mid;
+                targetEl.textContent = mid + '°C';
+                alert('Сценарий применён: отопление поддерживает ' + mid + '°C');
+            });
+        });
+
+        // Включение/выключение отопления в комнате
+        function toggleRoom(button) {
+            const card = button.closest('.room-card');
+            const on = button.classList.toggle('on');
+            button.classList.toggle('off', !on);
+            button.textContent = on ? 'Вкл' : 'Выкл';
+            card.classList.toggle('active-room', on);
+            console.log('Отопление ' + (on ? 'включено' : 'выключено') + ': ' + card.dataset.room);
+        }
+    </script>
+</body>
+</html>
