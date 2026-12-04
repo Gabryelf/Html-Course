@@ -1,0 +1,81 @@
+- alias: "Входная дверь: автозапирание"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.front_door
+      to: "off"          # дверь закрылась
+      for: "00:03:00"
+  condition:
+    - condition: state
+      entity_id: lock.front_door
+      state: "unlocked"
+  action:
+    - service: lock.lock
+      target:
+        entity_id: lock.front_door
+  mode: single
+
+# 2. Напоминание: дверь открыта дольше 10 минут — уведомление
+- alias: "Входная дверь: открыта слишком долго"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.front_door
+      to: "on"
+      for: "00:10:00"
+  action:
+    - service: notify.mobile_app_мой_телефон
+      data:
+        title: "🚪 Дверь открыта"
+        message: "Входная дверь открыта уже 10 минут."
+        data:
+          ttl: 0
+          priority: high
+  mode: single
+
+# 3. Ночной режим: в 23:00 запереть всё, что забыли
+- alias: "Ночь: запереть все двери"
+  trigger:
+    - platform: time
+      at: "23:00:00"
+  action:
+    - service: lock.lock
+      target:
+        entity_id:
+          - lock.front_door
+          - lock.back_door
+          - lock.garage_door
+  mode: single
+
+# 4. Поднять тревогу: дверь открыта, когда никого нет дома
+- alias: "Охрана: дверь открыта в отсутствие людей"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.front_door
+      to: "on"
+  condition:
+    - condition: state
+      entity_id: binary_sensor.nobody_home
+      state: "on"
+  action:
+    - service: notify.mobile_app_мой_телефон
+      data:
+        title: "⚠️ Тревога: движение у двери"
+        message: "Дверь открыта, а дома никого нет!"
+    - service: light.turn_on          # подсветка входа — пусть думают, что вы дома
+      target:
+        entity_id: light.porch
+  mode: single
+
+# 5. Гостевой доступ: временная разблокировка по кнопке
+- alias: "Гостевой доступ: открыть на 5 минут"
+  trigger:
+    - platform: state
+      entity_id: input_button.guest_open   # кнопку создайте как helper
+  action:
+    - service: lock.unlock
+      target:
+        entity_id: lock.front_door
+    - delay: "00:05:00"
+    - service: lock.lock
+      target:
+        entity_id: lock.front_door
+  mode: restart
