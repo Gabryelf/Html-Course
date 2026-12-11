@@ -17,3 +17,5 @@
 8 Противопожарная faire.html
 
 9 Жалюзи windows.html
+
+10 Климат climate.html
