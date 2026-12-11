@@ -3,19 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Музыкальный плеер</title>
-    <link rel="stylesheet" href="https://raw.githubusercontent.com/username/repo/master/styles.css">
+    <title>Умный дом: Музыка</title>
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <header>
-        <h1>Мой плеер</h1>
-    </header>
-    <nav>
-        <button id="play">Play</button>
-        <button id="pause">Pause</button>
-        <button id="stop">Stop</button>
-    </nav>
-    <audio id="audio" src="song.mp3" controls>
-    </audio>
+    <div class="smart-home-ui">
+        <header>
+            <h1>Музыка</h1>
+        </header>
+        <main>
+            <div class="player-container">
+                <audio id="musicPlayer" controls></audio>
+            </div>
+        </main>
+        <footer>
+            <button onclick="playMusic('трек1')">Воспроизвести трек 1</button>
+            <button onclick="playMusic('трек2')">Воспроизвести трек 2</button>
+        </footer>
+    </div>
+    <script src="script.js"></script>
 </body>
 </html>
