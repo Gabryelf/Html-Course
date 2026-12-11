@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Умный дом — Климат</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Локальные стили — не зависят от чужого style.css */
+        .panel {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+        }
+        .panel h2 {
+            color: #2c3e50;
+            margin: 0 0 20px 0;
+            border-bottom: 2px solid #eef7ff;
+            padding-bottom: 10px;
+        }
+        .row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f2f5;
+        }
+        .row:last-child { border-bottom: none; }
+        .value { font-weight: bold; font-size: 18px; }
+        .value.ok { color: #27ae60; }
+        .value.warn { color: #e67e22; }
+        .toggle {
+            min-width: 70px;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 20px;
+            background-color: #dfe4ea;
+            color: #636e72;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .toggle:hover { background-color: #ced6e0; }
+        .toggle.on { background-color: #3498db; color: white; }
+        .slider { width: 180px; accent-color: #3498db; vertical-align: middle; }
+        .val {
+            color: #3498db;
+            font-weight: bold;
+            display: inline-block;
+            min-width: 60px;
+            text-align: right;
+        }
+        .modes { display: flex; flex-wrap: wrap; gap: 10px; }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            background-color: #dfe4ea;
+            color: #2c3e50;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .btn:hover { background-color: #ced6e0; }
+        .btn.active { background-color: #3498db; color: white; }
+        .note { color: #7f8c8d; font-size: 14px; margin-top: 15px; }
+        .date { color: #7f8c8d; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <div class="header">
+            <h1>🌡️ Умный дом — Климат</h1>
+            <p class="date" id="date"></p>
+            <p>Температура и влажность в каждой комнате, режимы и оборудование</p>
+        </div>
+
+        <div class="panel">
+            <h2>Сейчас в доме</h2>
+            <div class="row">
+                <span>🛋️ Гостиная</span>
+                <span class="value ok">23,4 °C · 48%</span>
+            </div>
+            <div class="row">
+                <span>🛏️ Спальня</span>
+                <span class="value ok">21,8 °C · 52%</span>
+            </div>
+            <div class="row">
+                <span>🍳 Кухня</span>
+                <span class="value warn">26,1 °C · 44%</span>
+            </div>
+            <div class="row">
+                <span>🚿 Ванная</span>
+                <span class="value ok">24,0 °C · 60%</span>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Целевая температура</h2>
+            <div class="row">
+                <span>🛋️ Гостиная</span>
+                <span>
+                    <input type="range" class="slider" min="16" max="30" value="23" data-unit=" °C">
+                    <span class="val">23 °C</span>
+                </span>
+            </div>
+            <div class="row">
+                <span>🛏️ Спальня</span>
+                <span>
+                    <input type="range" class="slider" min="16" max="30" value="21" data-unit=" °C">
+                    <span class="val">21 °C</span>
+                </span>
+            </div>
+            <div class="row">
+                <span>🍳 Кухня</span>
+                <span>
+                    <input type="range" class="slider" min="16" max="30" value="24" data-unit=" °C">
+                    <span class="val">24 °C</span>
+                </span>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Режимы климата</h2>
+            <div class="modes">
+                <button class="btn active">☀️ Комфорт</button>
+                <button class="btn">🌙 Ночь</button>
+                <button class="btn">❄️ Охлаждение</button>
+                <button class="btn">🔥 Прогрев</button>
+                <button class="btn">🌱 Эконом</button>
+            </div>
+            <p class="note">Режим «Ночь» снижает температуру в спальне на 2 градуса и закрывает окна после 22:00</p>
+        </div>
+
+        <div class="panel">
+            <h2>Оборудование</h2>
+            <div class="row">
+                <span>🔥 Отопление</span>
+                <button class="toggle on" onclick="toggleSwitch(this)">Вкл</button>
+            </div>
+            <div class="row">
+                <span>❄️ Кондиционер</span>
+                <button class="toggle" onclick="toggleSwitch(this)">Выкл</button>
+            </div>
+            <div class="row">
+                <span>💧 Увлажнитель</span>
+                <button class="toggle on" onclick="toggleSwitch(this)">Вкл</button>
+            </div>
+            <div class="row">
+                <span>💨 Приточная вентиляция</span>
+                <button class="toggle on" onclick="toggleSwitch(this)">Вкл</button>
+            </div>
+            <div class="row">
+                <span>🪟 Авто-проветривание (открыть окна, если жарко)</span>
+                <button class="toggle on" onclick="toggleSwitch(this)">Вкл</button>
+            </div>
+        </div>
+
+        <div class="footer">
+            Климат поддерживается автоматически · Учебный демо-интерфейс · 2026
+        </div>
+
+    </div>
+
+    <script>
+        // Дата в шапке
+        function showDate() {
+            const d = new Date();
+            const el = document.getElementById('date');
+            if (el) el.textContent = d.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        }
+        showDate();
+
+        // Переключатели Вкл/Выкл
+        function toggleSwitch(btn) {
+            btn.classList.toggle('on');
+            btn.textContent = btn.classList.contains('on') ? 'Вкл' : 'Выкл';
+        }
+
+        // Ползунки показывают своё значение
+        document.querySelectorAll('.slider').forEach(s => {
+            const out = s.closest('.row').querySelector('.val');
+            const unit = s.dataset.unit || '';
+            out.textContent = s.value + unit;
+            s.addEventListener('input', () => out.textContent = s.value + unit);
+        });
+
+        // Выбор одного режима из группы
+        document.querySelectorAll('.modes .btn').forEach(b => {
+            b.addEventListener('click', () => {
+                b.parentElement.querySelectorAll('.btn').forEach(x => x.classList.remove('active'));
+                b.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
