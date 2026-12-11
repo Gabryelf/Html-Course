@@ -3,16 +3,66 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Умный дом — Музыка</title>
-    <link rel="stylesheet" href="styles.css">
+    <title>Музыка в Умном доме</title>
+    <style>
+        .music-button {
+            padding: 10px 20px;
+            font-size: 16px;
+            margin: 5px;
+            border: none;
+            border-radius: 4px;
+            background-color: #4CAF50;
+            color: white;
+            cursor: pointer;
+        }
+        .music-button.pause {
+            background-color: #FF9800;
+        }
+        .music-button:hover {
+            background-color: #45a049;
+        }
+    </style>
 </head>
 <body>
-    <div class="music-player">
-        <audio id="musicPlayer" controls>
-            <source src="track.mp3" type="audio/mpeg">
-            Ваш браузер не поддерживает этот формат.
-        </audio>
+    <div class="music-button" id="playBtn">
+        <span class="material-icons">music_note</span> Play
     </div>
+    <div class="music-button" id="pauseBtn">
+        <span class="material-icons">pause</span> Pause
+    </div>
+    <div class="music-button" id="nextBtn">
+        <span class="material-icons">arrow_forward</span> Next
+    </div>
+    <div class="music-button" id="volumeBtn">
+        <span class="material-icons">volume_up</span> Volume +
+    </div>
+    <div id="trackInfo" style="margin-top: 20px;">
+        <p>Сейчас играет: <span id="songName">Название трека</span></p>
+    </div>
+
+    <script>
+        // Обработчики для кнопок
+        document.getElementById('playBtn').addEventListener('click', function() {
+            // Здесь можно добавить логику для воспроизведения трека
+            console.log('Play pressed');
+        });
+
+        document.getElementById('pauseBtn').addEventListener('click', function() {
+            // Пауза логики
+            console.log('Pause pressed');
+        });
+
+        document.getElementById('nextBtn').addEventListener('click', function() {
+            // Здесь можно добавить логику для переключения треков
+            console.log('Next pressed');
+        });
+
+        // Функция для обновления информации о треке
+        function updateTrackInfo() {
+            // В реальной реализации здесь может быть запрос к API сервиса музыки
+            // Например: document.getElementById('songName').textContent = "Новая песня";
+            alert("Функция обновления информации реализована в реальном проекте!");
+        }
+    </script>
 </body>
 </html>
-<a href="URL">https://github.com/Gabryelf/Html-Course/blob/main/css/base.css</a>
