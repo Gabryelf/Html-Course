@@ -1,86 +1,156 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Микроклимат теплицы</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f0f2f5;
+    margin: 0;
+    padding: 0;
+    color: #333;
+}
 
-    <div class="container">
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
 
-        <div class="header">
-            <h1>🌡️ Микроклимат теплицы</h1>
-            <p>Температура и влажность воздуха, влажность почвы и режимы</p>
-        </div>
+/* Шапка */
+.header {
+    text-align: center;
+    margin-bottom: 40px;
+    border-bottom: 3px solid #3498db;
+    padding-bottom: 20px;
+}
 
-        <div class="panel">
-            <h2>Текущие показатели</h2>
-            <div class="row">
-                <span>Температура воздуха</span>
-                <span class="value ok">24,6 °C</span>
-            </div>
-            <div class="row">
-                <span>Влажность воздуха</span>
-                <span class="value ok">61%</span>
-            </div>
-            <div class="row">
-                <span>Влажность почвы</span>
-                <span class="value ok">44%</span>
-            </div>
-        </div>
+.header h1 {
+    color: #2c3e50;
+    margin: 0;
+}
 
-        <div class="panel">
-            <h2>Целевые значения</h2>
-            <div class="row">
-                <span>Температура</span>
-                <span>
-                    <input type="range" class="slider" min="10" max="40" value="24" data-unit=" °C">
-                    <span class="val">24 °C</span>
-                </span>
-            </div>
-            <div class="row">
-                <span>Влажность воздуха</span>
-                <span>
-                    <input type="range" class="slider" min="30" max="90" value="60" data-unit="%">
-                    <span class="val">60%</span>
-                </span>
-            </div>
-        </div>
+.header p {
+    color: #7f8c8d;
+    margin-top: 10px;
+}
 
-        <div class="panel">
-            <h2>Режимы работы</h2>
-            <div class="modes">
-                <button class="btn active">Рассада</button>
-                <button class="btn">Взрослые растения</button>
-                <button class="btn">Зимний сад</button>
-            </div>
-            <p class="note">Режим «Рассада» держит температуру повыше и включает ночную подсветку</p>
-        </div>
+/* Панели */
+.panel {
+    background-color: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    margin-bottom: 25px;
+}
 
-        <div class="panel">
-            <h2>Система климат-контроля</h2>
-            <div class="row">
-                <span>Поддержание температуры</span>
-                <button class="toggle on" onclick="toggleSwitch(this)">Вкл</button>
-            </div>
-            <div class="row">
-                <span>Контроль влажности</span>
-                <button class="toggle on" onclick="toggleSwitch(this)">Вкл</button>
-            </div>
-            <div class="row">
-                <span>Тёплый пол (грядки)</span>
-                <button class="toggle" onclick="toggleSwitch(this)">Выкл</button>
-            </div>
-        </div>
+.panel h2 {
+    color: #2c3e50;
+    margin: 0 0 20px 0;
+    border-bottom: 2px solid #eef7ff;
+    padding-bottom: 10px;
+}
 
-        <div class="footer">
-            © 2026 Умная теплица · Климат под контролем
-        </div>
+/* Строки внутри панели */
+.row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 12px 0;
+    border-bottom: 1px solid #f0f2f5;
+}
 
-    </div>
+.row:last-child {
+    border-bottom: none;
+}
 
-    <script src="script.js"></script>
-</body>
-</html>
+.value {
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.value.ok {
+    color: #27ae60;
+}
+
+.value.warn {
+    color: #e67e22;
+}
+
+.value.danger {
+    color: #e74c3c;
+}
+
+/* Переключатели */
+.toggle {
+    min-width: 70px;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 20px;
+    background-color: #dfe4ea;
+    color: #636e72;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.toggle:hover {
+    background-color: #ced6e0;
+}
+
+.toggle.on {
+    background-color: #3498db;
+    color: white;
+}
+
+/* Ползунки */
+.slider {
+    width: 180px;
+    accent-color: #3498db;
+    vertical-align: middle;
+}
+
+.val {
+    color: #3498db;
+    font-weight: bold;
+    display: inline-block;
+    min-width: 60px;
+    text-align: right;
+}
+
+/* Кнопки режимов */
+.modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 10px;
+    background-color: #dfe4ea;
+    color: #2c3e50;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.btn:hover {
+    background-color: #ced6e0;
+}
+
+.btn.active {
+    background-color: #3498db;
+    color: white;
+}
+
+.note {
+    color: #7f8c8d;
+    font-size: 14px;
+    margin-top: 15px;
+}
+
+/* Футер */
+.footer {
+    margin-top: 50px;
+    text-align: center;
+    color: #95a5a6;
+    font-size: 14px;
+}
