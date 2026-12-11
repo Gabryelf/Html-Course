@@ -1,0 +1,178 @@
+/* =========================================
+   1. СБРОС И БАЗОВЫЕ НАСТРОЙКИ (RESET)
+   ========================================= */
+* {
+  box-sizing: border-box; /* Чтобы padding не ломал ширину */
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px; /* Базовая единица для rem */
+  scroll-behavior: smooth;
+}
+
+body {
+  line-height: 1.6;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #333;
+  background-color: #f4f4f9;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+  transition: color 0.3s ease;
+}
+
+ul {
+  list-style: none;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* =========================================
+   2. ТИПОГРАФИКА И ЦВЕТА (VARIABLES)
+   ========================================= */
+:root {
+  --primary-color: #4f46e5;       /* Основной цвет (синий) */
+  --secondary-color: #ec4899;     /* Акцент (розовый) */
+  --bg-light: #ffffff;
+  --text-dark: #1f2937;
+  --border-color: #e5e7eb;
+  --radius: 8px;
+  --shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  margin-bottom: 0.5rem;
+  color: var(--text-dark);
+  font-weight: 700;
+}
+
+p {
+  margin-bottom: 1rem;
+}
+
+/* =========================================
+   3. МАКЕТ (LAYOUT)
+   ========================================= */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+@media (max-width: 768px) {
+  .grid-2, .grid-3 {
+    grid-template-columns: 1fr; /* На телефоне колонки в одну линию */
+  }
+}
+
+/* =========================================
+   4. КОМПОНЕНТЫ (BUTTONS, CARDS, FORMS)
+   ========================================= */
+
+/* Кнопки */
+.btn {
+  display: inline-block;
+  padding: 10px 20px;
+  border-radius: var(--radius);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: none;
+}
+
+.btn-primary {
+  background-color: var(--primary-color);
+  color: white;
+}
+.btn-primary:hover {
+  background-color: #4338ca;
+  transform: translateY(-2px);
+}
+
+.btn-outline {
+  background: transparent;
+  border: 2px solid var(--primary-color);
+  color: var(--primary-color);
+}
+.btn-outline:hover {
+  background-color: var(--primary-color);
+  color: white;
+}
+
+/* Карточки */
+.card {
+  background: var(--bg-light);
+  padding: 20px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border-color);
+}
+
+/* Формы */
+input[type="text"],
+input[type="email"],
+textarea {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 15px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  background: #fff;
+  font-size: 1rem;
+}
+
+input:focus, textarea:focus {
+  outline: 2px solid var(--primary-color);
+  border-color: transparent;
+}
+
+/* =========================================
+   5. УТИЛИТЫ (UTILS)
+   ========================================= */
+.text-center { text-align: center; }
+.mt-2 { margin-top: 1rem; }
+.mb-2 { margin-bottom: 1rem; }
+.hidden { display: none !important; }
+
+/* =========================================
+   6. СПЕЦИФИЧНЫЕ ДЛЯ КУРСА СТИЛИ (HTML-COURSE)
+   ========================================= */
+/* Если кто-то сделал свой блок с кодом - пусть он выглядит одинаково */
+.code-block {
+  background-color: #1e1e1e;
+  color: #d4d4d4;
+  padding: 15px;
+  border-radius: 8px;
+  overflow-x: auto;
+  font-family: 'Consolas', 'Monaco', monospace;
+  border: 1px solid #333;
+}
+
+.highlight-text {
+  background-color: yellow;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
