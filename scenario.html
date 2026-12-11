@@ -12,8 +12,8 @@
         body {
             margin: 0;
             font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-            background-color: #f5f7fa;
-            color: #222;
+            background: #0a0a0a;
+            color: #e8e8e8;
         }
         .container {
             max-width: 1100px;
@@ -26,11 +26,15 @@
         }
         .header h1 {
             margin: 0 0 8px 0;
-            font-size: 28px;
+            font-size: 30px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #ff2a2a;
+            text-shadow: 0 0 12px rgba(255, 42, 42, 0.6), 0 0 30px rgba(255, 42, 42, 0.3);
         }
         .header p {
             margin: 0;
-            color: #666;
+            color: #8a8a8a;
         }
 
         /* ===== Меню ===== */
@@ -46,19 +50,27 @@
             align-items: center;
             gap: 8px;
             padding: 10px 16px;
-            border-radius: 8px;
+            border-radius: 4px;
             text-decoration: none;
-            color: #333;
-            background: #fff;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+            color: #ccc;
+            background: #141414;
+            border: 1px solid #2a2a2a;
             transition: all 0.2s;
             font-size: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
         }
-        .menu-item:hover,
-        .menu-item.active {
-            background: #eef6ff;
-            color: #0056b3;
+        .menu-item:hover {
+            border-color: #ff2a2a;
+            color: #fff;
             transform: translateY(-2px);
+            box-shadow: 0 0 14px rgba(255, 42, 42, 0.35);
+        }
+        .menu-item.active {
+            background: linear-gradient(135deg, #8a0f0f, #ff2a2a);
+            border-color: #ff2a2a;
+            color: #fff;
+            box-shadow: 0 0 18px rgba(255, 42, 42, 0.5);
         }
 
         /* ===== Сетка сценариев ===== */
@@ -66,6 +78,10 @@
         .custom-scenario h2 {
             font-size: 22px;
             margin: 24px 0 16px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            border-left: 4px solid #ff2a2a;
+            padding-left: 12px;
         }
         .scenarios-grid {
             display: grid;
@@ -73,17 +89,18 @@
             gap: 20px;
         }
         .scenario-card {
-            background: #fff;
-            border-radius: 12px;
+            background: linear-gradient(160deg, #161616, #0f0f0f);
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
             padding: 16px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-            transition: transform 0.2s, box-shadow 0.2s;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
             display: flex;
             flex-direction: column;
         }
         .scenario-card:hover {
             transform: translateY(-4px);
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+            border-color: #ff2a2a;
+            box-shadow: 0 8px 24px rgba(255, 42, 42, 0.25);
         }
         .scenario-icon {
             font-size: 32px;
@@ -91,12 +108,13 @@
         }
         .scenario-title {
             font-size: 18px;
-            font-weight: 600;
+            font-weight: 700;
             margin: 0 0 8px 0;
+            color: #fff;
         }
         .scenario-desc {
             font-size: 14px;
-            color: #555;
+            color: #9a9a9a;
             line-height: 1.5;
             flex-grow: 1;
             margin: 0 0 12px 0;
@@ -105,45 +123,56 @@
             display: inline-block;
             align-self: flex-start;
             padding: 4px 10px;
-            border-radius: 20px;
+            border-radius: 4px;
             font-size: 12px;
-            font-weight: 600;
+            font-weight: 700;
             margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
         }
         .status-on {
-            background-color: #d4edda;
-            color: #155724;
+            background-color: rgba(255, 42, 42, 0.15);
+            color: #ff5555;
+            border: 1px solid rgba(255, 42, 42, 0.5);
+            box-shadow: 0 0 10px rgba(255, 42, 42, 0.3);
         }
         .status-off {
-            background-color: #f8d7da;
-            color: #721c24;
+            background-color: #1c1c1c;
+            color: #777;
+            border: 1px solid #333;
         }
         .scenario-actions button {
             width: 100%;
             padding: 10px;
-            border: none;
-            border-radius: 8px;
-            background-color: #f0f0f0;
-            color: #333;
+            border: 1px solid #2a2a2a;
+            border-radius: 4px;
+            background-color: #1a1a1a;
+            color: #ccc;
             cursor: pointer;
-            font-weight: 500;
+            font-weight: 700;
             font-size: 14px;
-            transition: background 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.2s;
         }
         .scenario-actions button:hover {
-            background-color: #e0e0e0;
+            border-color: #ff2a2a;
+            color: #fff;
+            box-shadow: 0 0 12px rgba(255, 42, 42, 0.4);
         }
         .scenario-actions button.active {
-            background-color: #4a90e2;
+            background: linear-gradient(135deg, #8a0f0f, #ff2a2a);
+            border-color: #ff2a2a;
             color: #fff;
+            box-shadow: 0 0 16px rgba(255, 42, 42, 0.55);
         }
 
         /* ===== Форма создания сценария ===== */
         .custom-scenario {
-            background: #fff;
-            border-radius: 12px;
+            background: linear-gradient(160deg, #161616, #0f0f0f);
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
             padding: 24px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
             margin-top: 32px;
         }
         .custom-form {
@@ -154,28 +183,38 @@
         }
         .custom-form label {
             font-size: 14px;
-            font-weight: 600;
-            color: #333;
+            font-weight: 700;
+            color: #ccc;
+            text-transform: uppercase;
+            letter-spacing: 1px;
         }
         .custom-form input[type="text"],
         .custom-form select {
             padding: 10px;
-            border: 1px solid #ccd3da;
-            border-radius: 8px;
+            border: 1px solid #2a2a2a;
+            border-radius: 4px;
             font-size: 14px;
+            background: #101010;
+            color: #e8e8e8;
+        }
+        .custom-form select option {
+            background: #101010;
+            color: #e8e8e8;
         }
         .custom-form input[type="text"]:focus,
         .custom-form select:focus {
             outline: none;
-            border-color: #4a90e2;
+            border-color: #ff2a2a;
+            box-shadow: 0 0 10px rgba(255, 42, 42, 0.3);
         }
         .actions-list {
             display: flex;
             flex-direction: column;
             gap: 6px;
             padding: 12px;
-            background: #f8f9fb;
-            border-radius: 8px;
+            background: #101010;
+            border: 1px solid #2a2a2a;
+            border-radius: 6px;
         }
         .action-item {
             font-size: 14px;
@@ -183,28 +222,38 @@
             display: flex;
             align-items: center;
             gap: 8px;
+            cursor: pointer;
+        }
+        .action-item input {
+            accent-color: #ff2a2a;
         }
         .primary-btn {
             margin-top: 8px;
             padding: 12px;
-            border: none;
-            border-radius: 8px;
-            background-color: #4a90e2;
+            border: 1px solid #ff2a2a;
+            border-radius: 4px;
+            background: linear-gradient(135deg, #8a0f0f, #ff2a2a);
             color: #fff;
             cursor: pointer;
-            font-weight: 600;
+            font-weight: 700;
             font-size: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.2s;
         }
         .primary-btn:hover {
-            background-color: #3a7bc8;
+            box-shadow: 0 0 20px rgba(255, 42, 42, 0.55);
+            transform: translateY(-2px);
         }
 
         /* ===== Футер ===== */
         .footer {
             text-align: center;
             padding: 24px 0;
-            color: #888;
+            color: #666;
             font-size: 14px;
+            border-top: 1px solid #1e1e1e;
+            margin-top: 32px;
         }
 
         /* ===== Адаптив ===== */
