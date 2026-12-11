@@ -72,7 +72,7 @@
 
         .status-badge { background: var(--success); color: white; padding: 5px 12px; border-radius: 12px; font-size: 0.82rem; font-weight: 600; white-space: nowrap; transition: background 0.3s; }
         .status-badge.busy { background: var(--warning); }
-        .status-badge.error { background: var(--danger); }
+        .status-badge.charging { background: var(--primary); }
 
         .theme-btn {
             border: 1px solid var(--border);
@@ -94,6 +94,7 @@
         .robot-visual { width: 88px; height: 88px; flex-shrink: 0; position: relative; }
         .robot-ring { position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--primary); animation: pulse 2.4s infinite; }
         .robot-card.cleaning .robot-ring { animation-duration: 0.9s; border-color: var(--success); }
+        .robot-card.charging .robot-ring { animation-duration: 1.6s; border-color: var(--primary); }
         .robot-emoji { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 38px; }
         .robot-card.cleaning .robot-emoji { animation: spin 6s linear infinite; }
         @keyframes pulse {
@@ -109,6 +110,7 @@
         .battery-bar { width: 100%; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
         .battery-fill { height: 100%; background: var(--primary); width: 92%; border-radius: 4px; transition: width 0.5s ease, background 0.3s; }
         .battery-fill.low { background: var(--danger); }
+        .battery-fill.charging { background: linear-gradient(90deg, var(--primary), #a5b4fc); }
 
         /* Режимы */
         .modes { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -127,7 +129,7 @@
         .mode-chip.active { background: var(--primary); color: white; border-color: var(--primary); }
         .mode-desc { color: var(--muted); font-size: 0.8rem; margin-top: 8px; }
 
-        /* Комнаты */
+        /* Комнаты (выбор) */
         .rooms { display: flex; flex-wrap: wrap; gap: 10px; }
         .room-chip {
             display: inline-flex; align-items: center;
@@ -141,6 +143,27 @@
         }
         .room-chip input { display: none; }
         .room-chip:has(input:checked) { background: var(--success); color: white; border-color: var(--success); }
+
+        /* Прогресс уборки */
+        .progress-track { width: 100%; height: 10px; background: var(--border); border-radius: 6px; overflow: hidden; margin-bottom: 14px; }
+        .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--success), #6ee7b7); border-radius: 6px; transition: width 0.6s ease; }
+        .progress-label { color: var(--muted); font-size: 0.85rem; margin-bottom: 10px; }
+
+        .room-progress { list-style: none; }
+        .room-progress li {
+            display: flex; align-items: center; gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+            color: var(--muted);
+            transition: color 0.3s;
+        }
+        .room-progress li:last-child { border-bottom: none; }
+        .room-progress .ricon { width: 22px; text-align: center; flex-shrink: 0; }
+        .room-progress li.pending::before { content: ''; }
+        .room-progress li.active { color: var(--primary); font-weight: 600; }
+        .room-progress li.done { color: var(--text); }
+        .room-progress li.active .ricon { animation: spin 2s linear infinite; display: inline-block; }
 
         /* Управление */
         .controls { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 16px; }
@@ -220,6 +243,16 @@
             </div>
         </section>
 
+        <!-- Прогресс уборки -->
+        <section class="card" id="progressCard" hidden>
+            <h3>Прогресс</h3>
+            <p class="progress-label" id="progressLabel">Подготовка…</p>
+            <div class="progress-track">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <ul class="room-progress" id="roomProgress"></ul>
+        </section>
+
         <!-- Управление -->
         <section class="controls">
             <button class="btn btn-start" id="startBtn">&#9654; Запустить</button>
@@ -240,16 +273,30 @@
     <script>
         const statusBadge = document.getElementById('statusBadge');
         const batteryLevel = document.getElementById('batteryLevel');
-        const modeLabel = document.getElementById('modeLabel');
-        const batteryFill = document.getElementById('batteryFill');
-        const logList = document.getElementById('logList');
-        const robotCard = document.getElementById('robotCard');
-        const modeDesc = document.getElementById('modeDesc');
-        const themeBtn = document.getElementById('themeBtn');
+        const modeLabel    = document.getElementById('modeLabel');
+        const batteryFill  = document.getElementById('batteryFill');
+        const logList      = document.getElementById('logList');
+        const robotCard    = document.getElementById('robotCard');
+        const modeDesc     = document.getElementById('modeDesc');
+        const themeBtn     = document.getElementById('themeBtn');
+        const progressCard = document.getElementById('progressCard');
+        const progressFill = document.getElementById('progressFill');
+        const progressLabel = document.getElementById('progressLabel');
+        const roomProgress = document.getElementById('roomProgress');
+        const roomList     = document.getElementById('roomList');
 
-        let current = 92;      // заряд батареи
-        let timer = null;      // таймер разряда
+        let current = 92;        // заряд батареи
+        let drainTimer = null;   // таймер разряда
+        let roomTimer = null;    // таймер уборки комнат
+        let chargeTimer = null;  // таймер зарядки на базе
         let paused = false;
+        let roomsQueue = [];     // очередность уборки
+        let roomIndex = 0;
+
+        const ROOM_ICONS = {
+            'Кухня': '🍽️', 'Гостиная': '🛋️', 'Спальня': '🛏️',
+            'Прихожая': '🚪', 'Санузел': '🛁'
+        };
 
         const MODE_INFO = {
             'Тихий':     'Тихая уборка с минимальным уровнем шума — подходит для сна и отдыха.',
@@ -258,14 +305,15 @@
             'Локальная': 'Точечная уборка в выбранной зоне вокруг найденного мусора.'
         };
 
-        // Скорость разряда батареи в зависимости от режима
+        // Скорость разряда батареи (мс на 1%)
         const MODE_DRAIN = { 'Тихий': 2000, 'Эко': 3500, 'Турбо': 900, 'Локальная': 1500 };
+        // Время на одну комнату (мс) — в Турбо быстрее
+        const MODE_ROOM_TIME = { 'Тихий': 5000, 'Эко': 6000, 'Турбо': 3000, 'Локальная': 4000 };
 
         function addLog(text, type = '') {
             const li = document.createElement('li');
             li.className = `log-item ${type}`;
-            const now = new Date();
-            const time = now.toTimeString().slice(0, 5);
+            const time = new Date().toTimeString().slice(0, 5);
             li.innerHTML = `<span class="time">${time}</span><span>${text}</span>`;
             logList.prepend(li);
             if (logList.children.length > 15) logList.lastElementChild.remove();
@@ -280,8 +328,7 @@
                 modeLabel.textContent = mode;
                 modeDesc.textContent = MODE_INFO[mode];
                 addLog(`Выбран режим «${mode}»`);
-                // если уборка идёт — перезапускаем таймер разряда под новый режим
-                if (timer && !paused) startDrain();
+                if (drainTimer && !paused) startDrain();
             });
         });
 
@@ -292,36 +339,155 @@
             themeBtn.textContent = dark ? '🌙' : '☀️';
         });
 
-        // Разряд батареи
-        function startDrain() {
-            clearInterval(timer);
-            timer = setInterval(() => {
-                if (paused) return;
-                current = Math.max(5, current - 1);
-                batteryLevel.textContent = current + '%';
-                batteryFill.style.width = current + '%';
-                batteryFill.classList.toggle('low', current <= 20);
-                if (current === 20) addLog('Батарея ниже 20% — робот вернётся на базу', 'action');
-            }, MODE_DRAIN[document.querySelector('.mode-chip.active input').value]);
+        // Построить список прогресса из выбранных комнат
+        function buildRoomProgress(rooms) {
+            roomProgress.innerHTML = '';
+            rooms.forEach(r => {
+                const li = document.createElement('li');
+                li.className = 'pending';
+                li.dataset.room = r;
+                li.innerHTML = `<span class="ricon">⏳</span><span>${r}</span><span style="margin-left:auto">ожидает</span>`;
+                roomProgress.appendChild(li);
+            });
         }
 
-        document.getElementById('startBtn').addEventListener('click', () => {
-            const rooms = [...document.querySelectorAll('#roomList input:checked')].map(i => i.value);
-            if (!rooms.length) {
-                addLog('Выберите хотя бы одну комнату', 'action');
-                return;
+        function setRoomState(room, state) {
+            const li = roomProgress.querySelector(`[data-room="${room}"]`);
+            if (!li) return;
+            const badge = li.lastElementChild;
+            if (state === 'active') {
+                li.className = 'active';
+                li.querySelector('.ricon').textContent = ROOM_ICONS[room] || '🌀';
+                badge.textContent = 'убирается…';
+            } else if (state === 'done') {
+                li.className = 'done';
+                li.querySelector('.ricon').textContent = '✅';
+                badge.textContent = 'готово';
             }
+        }
+
+        function updateOverallProgress() {
+            const done = Math.min(roomIndex, roomsQueue.length);
+            const percent = roomsQueue.length ? Math.round(done / roomsQueue.length * 100) : 0;
+            progressFill.style.width = percent + '%';
+            if (roomIndex < roomsQueue.length) {
+                progressLabel.textContent = `Комната ${roomIndex + 1} из ${roomsQueue.length}: ${roomsQueue[roomIndex]}`;
+            } else {
+                progressLabel.textContent = 'Все комнаты убраны!';
+            }
+        }
+
+        // Разряд батареи
+        function startDrain() {
+            clearInterval(drainTimer);
             const mode = document.querySelector('.mode-chip.active input').value;
+            drainTimer = setInterval(() => {
+                if (paused) return;
+                current = Math.max(5, current - 1);
+                updateBattery();
+                if (current === 20) addLog('Батарея ниже 20% — рекомендуется вернуться на базу', 'action');
+                if (current === 5) { addLog('Батарея почти разряжена — аварийный возврат на базу', 'action'); goHome(true); }
+            }, MODE_DRAIN[mode]);
+        }
+
+        function updateBattery() {
+            batteryLevel.textContent = current + '%';
+            batteryFill.style.width = current + '%';
+            batteryFill.classList.toggle('low', current <= 20 && !robotCard.classList.contains('charging'));
+        }
+
+        // Последовательная уборка комнат
+        function startRooms() {
+            clearInterval(roomTimer);
+            const mode = document.querySelector('.mode-chip.active input').value;
+            roomTimer = setInterval(() => {
+                if (paused) return;
+                setRoomState(roomsQueue[roomIndex], 'done');
+                roomIndex++;
+                if (roomIndex < roomsQueue.length) {
+                    setRoomState(roomsQueue[roomIndex], 'active');
+                    addLog(`Уборка: ${roomsQueue[roomIndex]}`);
+                } else {
+                    clearInterval(roomTimer);
+                    addLog('Все комнаты убраны! 🎉', 'success');
+                    goHome(false);
+                }
+                updateOverallProgress();
+            }, MODE_ROOM_TIME[mode]);
+        }
+
+        // Возврат на базу и зарядка
+        function goHome(urgent) {
+            clearInterval(drainTimer);
+            clearInterval(roomTimer);
+            paused = false;
+            document.getElementById('pauseBtn').disabled = true;
+            document.getElementById('stopBtn').disabled = true;
+            document.getElementById('pauseBtn').innerHTML = '&#10073;&#10073; Пауза';
+            document.getElementById('startBtn').disabled = false;
+
+            robotCard.classList.remove('cleaning');
+            robotCard.classList.add('charging');
+            batteryFill.classList.remove('low');
+            batteryFill.classList.add('charging');
+            statusBadge.textContent = 'На зарядке';
+            statusBadge.className = 'status-badge charging';
+            addLog(urgent ? 'Аварийный возврат на базу — низкий заряд' : `Робот возвращается на базу (батарея ${current}%)`, 'action');
+
+            if (roomIndex < roomsQueue.length && roomIndex > 0) {
+                progressLabel.textContent = `Уборка прервана на «${roomsQueue[roomIndex]}»`;
+            }
+            startCharging();
+        }
+
+        function startCharging() {
+            clearInterval(chargeTimer);
+            chargeTimer = setInterval(() => {
+                current = Math.min(100, current + 1);
+                updateBattery();
+                if (current === 100) {
+                    clearInterval(chargeTimer);
+                    robotCard.classList.remove('charging');
+                    batteryFill.classList.remove('charging');
+                    statusBadge.textContent = 'Готов к работе';
+                    statusBadge.className = 'status-badge';
+                    addLog('Батарея полностью заряжена', 'success');
+                }
+            }, 300);
+        }
+
+        // Запуск
+        document.getElementById('startBtn').addEventListener('click', () => {
+            clearInterval(chargeTimer);
+            robotCard.classList.remove('charging');
+            batteryFill.classList.remove('charging');
+
+            const rooms = [...document.querySelectorAll('#roomList input:checked')].map(i => i.value);
+            if (!rooms.length) { addLog('Выберите хотя бы одну комнату', 'action'); return; }
+            if (current <= 10) { addLog('Батарея слишком разряжена для уборки — зарядите робота', 'action'); return; }
+
+            const mode = document.querySelector('.mode-chip.active input').value;
+            roomsQueue = [...rooms];
+            roomIndex = 0;
+            paused = false;
+
             statusBadge.textContent = 'В работе';
             statusBadge.className = 'status-badge busy';
             document.getElementById('pauseBtn').disabled = false;
             document.getElementById('stopBtn').disabled = false;
-            paused = false;
             robotCard.classList.add('cleaning');
+
+            progressCard.hidden = false;
+            buildRoomProgress(roomsQueue);
+            setRoomState(roomsQueue[0], 'active');
+            updateOverallProgress();
+
             addLog(`Уборка начата: ${rooms.join(', ')} · режим «${mode}»`, 'success');
             startDrain();
+            startRooms();
         });
 
+        // Пауза / продолжить
         document.getElementById('pauseBtn').addEventListener('click', function () {
             paused = !paused;
             statusBadge.textContent = paused ? 'Пауза' : 'В работе';
@@ -329,17 +495,8 @@
             this.innerHTML = paused ? '&#9654; Продолжить' : '&#10073;&#10073; Пауза';
         });
 
-        document.getElementById('stopBtn').addEventListener('click', () => {
-            clearInterval(timer);
-            paused = false;
-            robotCard.classList.remove('cleaning');
-            statusBadge.textContent = current <= 20 ? 'На зарядке' : 'На базе';
-            statusBadge.className = 'status-badge';
-            document.getElementById('pauseBtn').disabled = true;
-            document.getElementById('stopBtn').disabled = true;
-            document.getElementById('pauseBtn').innerHTML = '&#10073;&#10073; Пауза';
-            addLog(`Робот возвращается на базу (батарея ${current}%)`, 'action');
-        });
+        // На базу
+        document.getElementById('stopBtn').addEventListener('click', () => goHome(false));
     </script>
 </body>
 </html>
