@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Микроклимат — Умная теплица</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>🌱 Умная теплица</h1>
+  <div class="clock"><span id="clock">--:--:--</span><small id="date"></small></div>
+</header>
+<nav>
+  <a href="index.html">Главная</a>
+  <a href="watering.html">Полив</a>
+  <a href="climate.html" class="active">Микроклимат</a>
+  <a href="light.html">Досветка</a>
+  <a href="vent.html">Вентиляция</a>
+  <a href="sensors.html">Датчики</a>
+  <a href="scenario.html">Сценарии</a>
+  <a href="fert.html">Удобрения</a>
+  <a href="tank.html">Бак и насос</a>
+</nav>
+<main>
+  <div class="panel">
+    <h2>🌡️ Текущие показатели</h2>
+    <p>Температура воздуха: <strong>24,6 °C</strong></p>
+    <p>Влажность воздуха: <strong>61%</strong></p>
+    <p>Влажность почвы: <strong>44%</strong></p>
+  </div>
+  <div class="panel">
+    <h2>🎯 Целевые значения</h2>
+    <label class="row"><span>Температура</span>
+      <span><input type="range" class="slider" min="10" max="40" value="24" data-unit=" °C"> <span class="val"></span></span>
+    </label>
+    <label class="row"><span>Влажность воздуха</span>
+      <span><input type="range" class="slider" min="30" max="90" value="60" data-unit="%"> <span class="val"></span></span>
+    </label>
+  </div>
+  <div class="panel">
+    <h2>📋 Режимы</h2>
+    <div class="modes">
+      <button class="btn active">Рассада</button>
+      <button class="btn">Взрослые растения</button>
+      <button class="btn">Зимний сад</button>
+    </div>
+  </div>
+</main>
+<footer>© 2026 Умная теплица</footer>
+<script src="script.js"></script>
+</body>
+</html>
