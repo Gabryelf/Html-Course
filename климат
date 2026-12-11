@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Микроклимат теплицы</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+
+        <div class="header">
+            <h1>🌡️ Микроклимат теплицы</h1>
+            <p>Температура и влажность воздуха, влажность почвы и режимы</p>
+        </div>
+
+        <div class="panel">
+            <h2>Текущие показатели</h2>
+            <div class="row">
+                <span>Температура воздуха</span>
+                <span class="value ok">24,6 °C</span>
+            </div>
+            <div class="row">
+                <span>Влажность воздуха</span>
+                <span class="value ok">61%</span>
+            </div>
+            <div class="row">
+                <span>Влажность почвы</span>
+                <span class="value ok">44%</span>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Целевые значения</h2>
+            <div class="row">
+                <span>Температура</span>
+                <span>
+                    <input type="range" class="slider" min="10" max="40" value="24" data-unit=" °C">
+                    <span class="val">24 °C</span>
+                </span>
+            </div>
+            <div class="row">
+                <span>Влажность воздуха</span>
+                <span>
+                    <input type="range" class="slider" min="30" max="90" value="60" data-unit="%">
+                    <span class="val">60%</span>
+                </span>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Режимы работы</h2>
+            <div class="modes">
+                <button class="btn active">Рассада</button>
+                <button class="btn">Взрослые растения</button>
+                <button class="btn">Зимний сад</button>
+            </div>
+            <p class="note">Режим «Рассада» держит температуру повыше и включает ночную подсветку</p>
+        </div>
+
+        <div class="panel">
+            <h2>Система климат-контроля</h2>
+            <div class="row">
+                <span>Поддержание температуры</span>
+                <button class="toggle on" onclick="toggleSwitch(this)">Вкл</button>
+            </div>
+            <div class="row">
+                <span>Контроль влажности</span>
+                <button class="toggle on" onclick="toggleSwitch(this)">Вкл</button>
+            </div>
+            <div class="row">
+                <span>Тёплый пол (грядки)</span>
+                <button class="toggle" onclick="toggleSwitch(this)">Выкл</button>
+            </div>
+        </div>
+
+        <div class="footer">
+            © 2026 Умная теплица · Климат под контролем
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
