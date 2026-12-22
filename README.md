@@ -1,3 +1,40 @@
+
+```python
+player = "Serj"  #string
+hp = 100         #int
+is_alive = True  #bool
+damage = 8
+
+for step in range(100):
+    if hp % 2 == 0:
+        hp = hp - damage
+        print(hp)
+        if hp > 0:
+            is_alive = True 
+        else: 
+            is_alive = False
+            break
+
+
+if is_alive:
+    print(f"Герой {player} жив!")
+else:
+    print(f"Герой {player} мертв!")
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 # Идеи приложения
 
 1 Отопление                           heat.html               Вонсуль Максим
